@@ -1,0 +1,2221 @@
+<!DOCTYPE html>
+<!-- Autor: JMucha Wersja: 2.1 -->
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f3f3f3">
+<meta name="color-scheme" content="light dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rozpiska">
+<title>Rozpiska</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#f3f3f3;--pn:#ececec;--cd:#fff;--bd:#e0e0e0;--fg:#1a1a1a;--f2:#605e5c;--ac:#0067c0;--af:#fff;--hl:#e5eefa;--hv:#0000000d;--kn:#fff;--er:#c42b1c;--sh:0 8px 32px #0000002e}
+.dk{--bg:#202020;--pn:#1b1b1b;--cd:#2b2b2b;--bd:#3b3b3b;--fg:#fff;--f2:#c8c8c8;--ac:#60cdff;--af:#000;--hl:#2e3a48;--hv:#ffffff12;--kn:#000;--er:#ff99a4;--sh:0 8px 32px #00000080;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden}
+body{display:flex;height:100dvh;background:var(--bg);color:var(--fg);font:14px/1.4 "Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,"Noto Sans",sans-serif;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit}
+svg{display:block}
+[hidden]{display:none!important}
+.card{background:var(--cd);border:1px solid var(--bd);border-radius:8px}
+#bar{width:48px;flex:none;background:var(--pn);border-right:1px solid var(--bd);display:flex;flex-direction:column;align-items:center;padding:6px 0;gap:2px;overflow-y:auto;scrollbar-width:none;z-index:7}
+#bar::-webkit-scrollbar{display:none}
+#bar button{width:38px;height:38px;flex:none;display:grid;place-items:center;border:0;border-radius:6px;background:none;cursor:pointer;position:relative}
+#bar button:hover{background:var(--hv)}
+#bar button:active{opacity:.65}
+#bar button.on{background:var(--hl)}
+#bar button.on:before{content:"";position:absolute;left:-5px;top:11px;bottom:11px;width:3px;border-radius:2px;background:var(--ac)}
+#bar hr{width:24px;border:0;border-top:1px solid var(--bd);margin:4px 0;flex:none}
+#bar .sp{flex:1}
+#fly{flex:none;width:0;overflow:hidden;background:var(--pn);border-right:0 solid var(--bd);transition:width .22s cubic-bezier(.1,.9,.2,1)}
+#fly.open{width:312px;border-right-width:1px}
+#fi{width:312px;height:100%;overflow-y:auto;padding:10px 12px 24px;display:flex;flex-direction:column;gap:10px}
+#fi h3{margin:6px 6px 0;font-size:20px;font-weight:600}
+.grp{padding:12px;display:flex;flex-direction:column;gap:8px}
+.grp>b{font-weight:600}
+.grp small,.ab{color:var(--f2);font-size:12px}
+.ab{text-align:center;margin-top:2px}
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pg button{display:flex;align-items:center;gap:7px;padding:7px 8px;font-size:13px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);cursor:pointer;text-align:left;min-width:0}
+.pg button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pg button svg{flex:none;color:var(--ac)}
+.pg button:hover{background:var(--hl)}
+.seg{display:flex;background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:2px;gap:2px}
+.seg button{flex:1;border:0;border-radius:4px;padding:5px 4px;background:none;cursor:pointer;white-space:nowrap}
+.seg button.on{background:var(--cd);box-shadow:0 1px 3px #0003;font-weight:600}
+.grp input[type=range]{accent-color:var(--ac);width:100%;margin:2px 0}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0;cursor:pointer}
+.sw input{display:none}
+.sw i{flex:none;width:40px;height:20px;border-radius:10px;border:1px solid var(--fg);position:relative;transition:.15s}
+.sw i:after{content:"";position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:var(--fg);transition:.15s}
+.sw input:checked+i{background:var(--ac);border-color:var(--ac)}
+.sw input:checked+i:after{left:23px;background:var(--kn)}
+.btn{padding:6px 16px;min-height:32px;border:1px solid var(--bd);border-bottom-color:#00000030;border-radius:4px;background:var(--cd);cursor:pointer}
+.dk .btn{border-bottom-color:#ffffff1f;background:#ffffff0f}
+.btn:hover{background:var(--hl)}
+.btn.pri{background:var(--ac);color:var(--af);border-color:var(--ac)}
+.btn.pri:hover{opacity:.9}
+#work{flex:1;display:flex;flex-direction:column;min-width:0;padding:8px 10px 10px;gap:8px}
+#hd{display:flex;align-items:center;gap:12px;min-height:36px;padding:0 2px}
+#pn{flex:1;min-width:0;max-width:440px;padding:3px 8px;border:0;border-bottom:2px solid transparent;border-radius:4px;background:none;color:var(--fg);font:inherit;font-size:18px;font-weight:600;outline:0;user-select:text;-webkit-user-select:text}
+#pn:hover{background:var(--hv)}
+#pn:focus{border-bottom-color:var(--ac);background:var(--cd)}
+#st{margin-left:auto;color:var(--f2);font-size:12px;text-align:right}
+#main{flex:1;display:flex;gap:8px;min-height:0}
+#ed{flex:1 1 55%;overflow:auto;padding:8px;min-width:0}
+#pv{flex:1 1 45%;display:flex;min-width:0;overflow:hidden}
+#out{flex:1;border:0;resize:none;padding:12px;background:none;color:var(--fg);font:13px/1.25 "Cascadia Mono",ui-monospace,Consolas,"DejaVu Sans Mono",Menlo,monospace;white-space:pre;outline:0;user-select:text;-webkit-user-select:text}
+.hint{opacity:.65;padding:14px}
+.row{display:flex;gap:4px;padding:3px 4px;border-radius:6px;flex-wrap:wrap;align-items:center}
+.row.sel{background:var(--hl);box-shadow:inset 3px 0 0 var(--ac)}
+.ri{width:22px;flex:none;display:grid;place-items:center;color:var(--ac)}
+.ri.dim{color:var(--f2)}
+.row input{flex:1 1 70px}
+.row input.fn,.row input.fm,.row input.fx{flex:2 1 100px}
+.tx,.row input,.form input,#lp{padding:5px 8px;border:1px solid var(--bd);border-bottom-color:#8886;border-radius:4px;background:var(--bg);color:var(--fg);font:inherit;outline:0;min-width:0;user-select:text;-webkit-user-select:text}
+.row input:focus,.form input:focus,#lp:focus{border-bottom:2px solid var(--ac);padding-bottom:4px}
+#ov{position:fixed;inset:0;background:#0000006b;display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
+#ov.on{display:flex}
+.dlg{background:var(--cd);border:1px solid var(--bd);border-radius:8px;box-shadow:var(--sh);width:min(440px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+.dlg h2{margin:0;padding:20px 24px 6px;font-size:20px;font-weight:600}
+.dbody{padding:6px 24px 18px;overflow:auto}
+.dfoot{display:flex;gap:8px;padding:16px 24px;background:var(--pn);border-top:1px solid var(--bd)}
+.dfoot .btn{flex:1}
+.form{display:flex;flex-direction:column;gap:10px}
+.form label{display:flex;flex-direction:column;gap:4px}
+.err{color:var(--er);min-height:1.3em;margin:0;font-size:13px}
+.note{color:var(--f2);margin:0}
+.pl{display:flex;flex-direction:column;gap:4px;max-height:50vh;overflow:auto}
+.pi{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:6px;cursor:pointer}
+.pi:hover{background:var(--hl)}
+.pi.cur{background:var(--hl);box-shadow:inset 3px 0 0 var(--ac)}
+.pi span{flex:1;min-width:0}
+.pi b,.pi small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pi small{color:var(--f2)}
+.ib{flex:none;width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:6px;background:none;cursor:pointer}
+.ib:hover{background:var(--hv)}
+#ts{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);background:var(--cd);border:1px solid var(--bd);box-shadow:var(--sh);border-radius:8px;padding:10px 18px;opacity:0;pointer-events:none;transition:.2s;z-index:70;max-width:90vw;text-align:center}
+#ts.on{opacity:1;transform:translate(-50%,0)}
+#lk{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;align-items:center;justify-content:center;padding:16px}
+#lk.on{display:flex}
+#lc{width:min(360px,100%);padding:30px 26px 26px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;box-shadow:var(--sh)}
+#lc svg{color:var(--ac)}
+#lc h2{margin:4px 0 0;font-size:22px;font-weight:600}
+#lc p{margin:0}
+#lp{width:100%;padding:8px 10px;margin-top:6px}
+#lc .btn{width:100%}
+.shake{animation:sh .35s}
+@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.qr{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.qr input,.grp select{padding:5px 8px;border:1px solid var(--bd);border-bottom-color:#8886;border-radius:4px;background:var(--bg);color:var(--fg);font:inherit;outline:0;min-width:0}
+.qr input{width:84px}
+.grp select{width:100%;padding:7px 8px}
+.qr input:focus,.grp select:focus{border-bottom:2px solid var(--ac)}
+.swc{display:flex;gap:10px;padding:2px 0 4px}
+.swc button{width:30px;height:30px;border-radius:50%;border:2px solid var(--bd);cursor:pointer;padding:0}
+.swc button.on{border-color:var(--fg);box-shadow:inset 0 0 0 2px var(--cd)}
+.row.nw{animation:nw 1.4s}
+@keyframes nw{from{background:var(--hl)}}
+.bin .seg button{white-space:normal;font-size:10px;word-break:break-all}
+.bin .pg button span,.bin .grp span,.bin .grp small,.bin .dbody,.bin h2,.bin h3,.bin #lc p,.bin .hint,.bin .btn{word-break:break-all;white-space:normal}
+:root[data-c]{--bg:hsl(var(--h) 18% 95%);--pn:hsl(var(--h) 22% 91%);--cd:hsl(var(--h) 30% 99%);--bd:hsl(var(--h) 16% 83%);--hl:hsl(var(--h) 65% 90%);--ac:hsl(var(--h) 85% var(--al))}
+:root[data-c].dk{--bg:hsl(var(--h) 10% 12%);--pn:hsl(var(--h) 14% 9%);--cd:hsl(var(--h) 10% 17%);--bd:hsl(var(--h) 8% 27%);--hl:hsl(var(--h) 28% 23%);--ac:hsl(var(--h) 85% 66%)}
+:root[data-c="1"]{--h:213;--al:40%}
+:root[data-c="2"]{--h:140;--al:28%}
+:root[data-c="3"]{--h:355;--al:44%}
+:root[data-c="4"]{--h:44;--al:30%}
+@media(max-width:760px){
+#main{flex-direction:column}
+#fly{position:fixed;left:48px;top:0;bottom:0;width:min(312px,calc(100vw - 48px));transform:translateX(-110%);visibility:hidden;border-right-width:1px;box-shadow:var(--sh);z-index:6;transition:transform .22s,visibility .22s}
+#fly.open{width:min(312px,calc(100vw - 48px));transform:none;visibility:visible}
+#fi{width:100%}
+.row input,.tx,.form input,#lp,#pn{font-size:16px}
+#st{display:none}
+.row input.fn{flex:1 1 calc(100% - 30px)}
+.row input.fm{flex:2 1 45%}
+.row input.fi{flex:1 1 30%}
+.row input.fx{flex:1 1 100%}
+}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="fly"><div id="fi"></div></div>
+<div id="work">
+<div id="hd"><input id="pn" spellcheck="false" autocomplete="off"><span id="st"></span></div>
+<div id="main">
+<div id="ed" class="card"></div>
+<div id="pv" class="card"><textarea id="out" readonly wrap="off" spellcheck="false"></textarea></div>
+</div>
+</div>
+<div id="ov"></div>
+<div id="ts"></div>
+<div id="lk"><form id="lc" class="card" autocomplete="off"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v9H5zM12 15v2"/></svg><h2>Rozpiska</h2><p id="lt"></p><input id="lp" type="password" autocomplete="off"><p id="le" class="err"></p><button id="lb" class="btn pri" type="submit"></button></form></div>
+<input type="file" id="fl" accept=".json,application/json" hidden>
+<script>
+const T={};
+T.en=`b_cfg=Configurator
+b_child=Add child row
+b_sib=Add row next to it
+b_dup=Duplicate
+b_del=Delete
+b_up=Move up
+b_down=Move down
+b_ind=Indent (make child of previous)
+b_out=Outdent
+b_copy=Copy text
+b_txt=Save as .txt
+b_proj=Projects
+b_new=New project
+b_exp=Export project (.json)
+b_imp=Import project (.json)
+b_lock=Lock program
+b_full=Full screen
+pname=Project name
+f_n=Name
+f_m=Model
+f_i=IP address
+f_x=Description
+empty=Empty. Open the Configurator and add the first device, or use the plus on the left bar.
+saved=Saved
+cfg_t=Configurator
+add_t=Add device
+add_h=The new row goes into the selected row.
+m_c=Child
+m_s=Next to
+qty=Quantity
+p0=Router
+p1=Switch
+p2=Server / NAS
+p3=Computer
+p4=Raspberry Pi
+p5=Access Point
+p6=Printer
+p7=Login + password
+p8=User
+p9=Password
+p10=Web address
+p11=Empty row
+txt_t=Layout text
+fs_t=Branching under the root
+fs_c=Spread
+fs_z=Compact
+det_t=Details (model, IP, description)
+det_s=On the side
+det_i=Inline
+join_t=Inline connector
+j_line=Line
+j_space=Space
+len=Connector length
+frame=Root frame
+wrap=Wrap preview
+look=Appearance
+th_auto=Auto
+th_light=Light
+th_dark=Dark
+col_t=Color
+c0=Default
+c1=Blue
+c2=Green
+c3=Red
+c4=Yellow
+lang_t=Language
+sec_t=Security
+pw_sw=Password on start
+pw_chg=Change password
+pw_info=The password encrypts saved projects in this browser.
+https=Password needs HTTPS or localhost.
+prog_t=Program
+install=Install app
+ios=To install: Share, then Add to Home Screen.
+d_setpw=Set password
+d_setpw_i=The password will be required every time the program starts, and saved projects will be encrypted. It cannot be recovered.
+pw=Password
+pw2=Repeat password
+cancel=Cancel
+enable=Enable
+e_short=The password must have at least 4 characters.
+e_same=The passwords do not match.
+d_offpw=Turn off password
+d_offpw_i=Enter the current password. Projects will be saved without encryption.
+pw_cur=Current password
+disable=Turn off
+e_bad=Wrong password.
+d_chgpw=Change password
+pw_new=New password
+change=Change
+d_proj=Projects
+proj_new=New project
+close=Close
+items=items
+proj_del=Delete project
+c_delproj=Delete project "%s"?
+np=New project
+lk_t=Enter the password to continue.
+lk_btn=Unlock
+lk_forgot=I forgot the password
+d_wipe=Delete all data?
+d_wipe_i=A forgotten password cannot be recovered. All saved projects and the password lock will be deleted.
+wipe=Delete all
+t_copied=Copied to clipboard
+t_saved=Project saved
+t_lock_on=Password lock enabled
+t_lock_off=Password lock disabled
+t_pw_chg=Password changed
+t_imp=Project loaded
+t_bad_file=Invalid project file
+t_nosave=Cannot save in this browser`;
+T.pl=`b_cfg=Konfigurator
+b_child=Dodaj wiersz podrzędny
+b_sib=Dodaj wiersz obok
+b_dup=Duplikuj
+b_del=Usuń
+b_up=W górę
+b_down=W dół
+b_ind=Wcięcie (podrzędny poprzedniego)
+b_out=Wyciągnij poziom wyżej
+b_copy=Kopiuj tekst
+b_txt=Zapisz jako .txt
+b_proj=Projekty
+b_new=Nowy projekt
+b_exp=Eksportuj projekt (.json)
+b_imp=Importuj projekt (.json)
+b_lock=Zablokuj program
+b_full=Pełny ekran
+pname=Nazwa projektu
+f_n=Nazwa
+f_m=Model
+f_i=Adres IP
+f_x=Opis
+empty=Pusto. Otwórz Konfigurator i dodaj pierwsze urządzenie albo użyj plusa na pasku po lewej.
+saved=Zapisano
+cfg_t=Konfigurator
+add_t=Dodaj urządzenie
+add_h=Nowy wiersz trafi do zaznaczonego wiersza.
+m_c=Podrzędny
+m_s=Obok
+qty=Ilość
+p0=Router
+p1=Switch
+p2=Serwer / NAS
+p3=Komputer
+p4=Raspberry Pi
+p5=Access Point
+p6=Drukarka
+p7=Login + hasło
+p8=Użytkownik
+p9=Hasło
+p10=Adres www
+p11=Pusty wiersz
+txt_t=Tekst rozpiski
+fs_t=Rozgałęzienie pod korzeniem
+fs_c=Rozstawione
+fs_z=Zwarte
+det_t=Szczegóły (model, IP, opis)
+det_s=Z boku
+det_i=W linii
+join_t=Łącznik w linii
+j_line=Linia
+j_space=Spacja
+len=Długość łącznika
+frame=Ramka korzenia
+wrap=Zawijanie podglądu
+look=Wygląd
+th_auto=Auto
+th_light=Jasny
+th_dark=Ciemny
+col_t=Kolor
+c0=Domyślny
+c1=Niebieski
+c2=Zielony
+c3=Czerwony
+c4=Żółty
+lang_t=Język
+sec_t=Zabezpieczenie
+pw_sw=Hasło przy uruchomieniu
+pw_chg=Zmień hasło
+pw_info=Hasło szyfruje zapisane projekty w tej przeglądarce.
+https=Hasło wymaga HTTPS lub localhost.
+prog_t=Program
+install=Zainstaluj aplikację
+ios=Aby zainstalować: Udostępnij, następnie Do ekranu początkowego.
+d_setpw=Ustaw hasło
+d_setpw_i=Hasło będzie wymagane przy każdym uruchomieniu programu, a zapisane projekty zostaną zaszyfrowane. Nie da się go odzyskać.
+pw=Hasło
+pw2=Powtórz hasło
+cancel=Anuluj
+enable=Włącz
+e_short=Hasło musi mieć co najmniej 4 znaki.
+e_same=Hasła nie są takie same.
+d_offpw=Wyłącz hasło
+d_offpw_i=Podaj aktualne hasło. Projekty zostaną zapisane bez szyfrowania.
+pw_cur=Aktualne hasło
+disable=Wyłącz
+e_bad=Nieprawidłowe hasło.
+d_chgpw=Zmień hasło
+pw_new=Nowe hasło
+change=Zmień
+d_proj=Projekty
+proj_new=Nowy projekt
+close=Zamknij
+items=pozycji
+proj_del=Usuń projekt
+c_delproj=Usunąć projekt „%s”?
+np=Nowy projekt
+lk_t=Wpisz hasło, aby kontynuować.
+lk_btn=Odblokuj
+lk_forgot=Nie pamiętam hasła
+d_wipe=Usunąć wszystkie dane?
+d_wipe_i=Zapomnianego hasła nie da się odzyskać. Zostaną usunięte wszystkie zapisane projekty i blokada hasłem.
+wipe=Usuń wszystko
+t_copied=Skopiowano do schowka
+t_saved=Projekt zapisany
+t_lock_on=Blokada hasłem włączona
+t_lock_off=Blokada hasłem wyłączona
+t_pw_chg=Hasło zmienione
+t_imp=Wczytano projekt
+t_bad_file=Nieprawidłowy plik projektu
+t_nosave=Nie można zapisać w tej przeglądarce`;
+T.de=`b_cfg=Konfigurator
+b_child=Untergeordnete Zeile hinzufügen
+b_sib=Zeile daneben hinzufügen
+b_dup=Duplizieren
+b_del=Löschen
+b_up=Nach oben
+b_down=Nach unten
+b_ind=Einrücken (Unterpunkt des vorherigen)
+b_out=Ausrücken
+b_copy=Text kopieren
+b_txt=Als .txt speichern
+b_proj=Projekte
+b_new=Neues Projekt
+b_exp=Projekt exportieren (.json)
+b_imp=Projekt importieren (.json)
+b_lock=Programm sperren
+b_full=Vollbild
+pname=Projektname
+f_n=Name
+f_m=Modell
+f_i=IP-Adresse
+f_x=Beschreibung
+empty=Leer. Öffne den Konfigurator und füge das erste Gerät hinzu oder nutze das Plus in der linken Leiste.
+saved=Gespeichert
+cfg_t=Konfigurator
+add_t=Gerät hinzufügen
+add_h=Die neue Zeile kommt in die ausgewählte Zeile.
+m_c=Untergeordnet
+m_s=Daneben
+qty=Anzahl
+p2=Server / NAS
+p3=Computer
+p6=Drucker
+p7=Login + Passwort
+p8=Benutzer
+p9=Passwort
+p10=Webadresse
+p11=Leere Zeile
+txt_t=Text der Übersicht
+fs_t=Verzweigung unter der Wurzel
+fs_c=Weit
+fs_z=Kompakt
+det_t=Details (Modell, IP, Beschreibung)
+det_s=Seitlich
+det_i=In einer Zeile
+join_t=Verbinder in der Zeile
+j_line=Linie
+j_space=Leerzeichen
+len=Länge des Verbinders
+frame=Rahmen um die Wurzel
+wrap=Vorschau umbrechen
+look=Darstellung
+th_auto=Auto
+th_light=Hell
+th_dark=Dunkel
+col_t=Farbe
+c0=Standard
+c1=Blau
+c2=Grün
+c3=Rot
+c4=Gelb
+lang_t=Sprache
+sec_t=Sicherheit
+pw_sw=Passwort beim Start
+pw_chg=Passwort ändern
+pw_info=Das Passwort verschlüsselt gespeicherte Projekte in diesem Browser.
+https=Das Passwort benötigt HTTPS oder localhost.
+prog_t=Programm
+install=App installieren
+ios=Zum Installieren: Teilen, dann Zum Home-Bildschirm.
+d_setpw=Passwort festlegen
+d_setpw_i=Das Passwort wird bei jedem Start des Programms verlangt und gespeicherte Projekte werden verschlüsselt. Es lässt sich nicht wiederherstellen.
+pw=Passwort
+pw2=Passwort wiederholen
+cancel=Abbrechen
+enable=Aktivieren
+e_short=Das Passwort muss mindestens 4 Zeichen haben.
+e_same=Die Passwörter stimmen nicht überein.
+d_offpw=Passwort ausschalten
+d_offpw_i=Gib das aktuelle Passwort ein. Projekte werden dann unverschlüsselt gespeichert.
+pw_cur=Aktuelles Passwort
+disable=Ausschalten
+e_bad=Falsches Passwort.
+d_chgpw=Passwort ändern
+pw_new=Neues Passwort
+change=Ändern
+d_proj=Projekte
+proj_new=Neues Projekt
+close=Schließen
+items=Einträge
+proj_del=Projekt löschen
+c_delproj=Projekt „%s“ löschen?
+np=Neues Projekt
+lk_t=Gib das Passwort ein, um fortzufahren.
+lk_btn=Entsperren
+lk_forgot=Passwort vergessen
+d_wipe=Alle Daten löschen?
+d_wipe_i=Ein vergessenes Passwort lässt sich nicht wiederherstellen. Alle gespeicherten Projekte und die Passwortsperre werden gelöscht.
+wipe=Alles löschen
+t_copied=In die Zwischenablage kopiert
+t_saved=Projekt gespeichert
+t_lock_on=Passwortsperre aktiviert
+t_lock_off=Passwortsperre deaktiviert
+t_pw_chg=Passwort geändert
+t_imp=Projekt geladen
+t_bad_file=Ungültige Projektdatei
+t_nosave=In diesem Browser kann nicht gespeichert werden`;
+T.es=`b_cfg=Configurador
+b_child=Añadir fila secundaria
+b_sib=Añadir fila al lado
+b_dup=Duplicar
+b_del=Eliminar
+b_up=Subir
+b_down=Bajar
+b_ind=Sangría (hija de la anterior)
+b_out=Reducir sangría
+b_copy=Copiar texto
+b_txt=Guardar como .txt
+b_proj=Proyectos
+b_new=Proyecto nuevo
+b_exp=Exportar proyecto (.json)
+b_imp=Importar proyecto (.json)
+b_lock=Bloquear programa
+b_full=Pantalla completa
+pname=Nombre del proyecto
+f_n=Nombre
+f_m=Modelo
+f_i=Dirección IP
+f_x=Descripción
+empty=Vacío. Abre el Configurador y añade el primer dispositivo, o usa el signo más de la barra izquierda.
+saved=Guardado
+cfg_t=Configurador
+add_t=Añadir dispositivo
+add_h=La fila nueva va dentro de la fila seleccionada.
+m_c=Secundario
+m_s=Al lado
+qty=Cantidad
+p2=Servidor / NAS
+p3=Ordenador
+p6=Impresora
+p7=Usuario + contraseña
+p8=Usuario
+p9=Contraseña
+p10=Dirección web
+p11=Fila vacía
+txt_t=Texto del esquema
+fs_t=Ramificación bajo la raíz
+fs_c=Espaciada
+fs_z=Compacta
+det_t=Detalles (modelo, IP, descripción)
+det_s=Al lado
+det_i=En línea
+join_t=Conector en línea
+j_line=Línea
+j_space=Espacio
+len=Longitud del conector
+frame=Marco de la raíz
+wrap=Ajustar vista previa
+look=Apariencia
+th_auto=Auto
+th_light=Claro
+th_dark=Oscuro
+col_t=Color
+c0=Predeterminado
+c1=Azul
+c2=Verde
+c3=Rojo
+c4=Amarillo
+lang_t=Idioma
+sec_t=Seguridad
+pw_sw=Contraseña al iniciar
+pw_chg=Cambiar contraseña
+pw_info=La contraseña cifra los proyectos guardados en este navegador.
+https=La contraseña requiere HTTPS o localhost.
+prog_t=Programa
+install=Instalar aplicación
+ios=Para instalar: Compartir y luego Añadir a pantalla de inicio.
+d_setpw=Establecer contraseña
+d_setpw_i=Se pedirá la contraseña cada vez que se inicie el programa y los proyectos guardados se cifrarán. No se puede recuperar.
+pw=Contraseña
+pw2=Repite la contraseña
+cancel=Cancelar
+enable=Activar
+e_short=La contraseña debe tener al menos 4 caracteres.
+e_same=Las contraseñas no coinciden.
+d_offpw=Desactivar contraseña
+d_offpw_i=Introduce la contraseña actual. Los proyectos se guardarán sin cifrar.
+pw_cur=Contraseña actual
+disable=Desactivar
+e_bad=Contraseña incorrecta.
+d_chgpw=Cambiar contraseña
+pw_new=Contraseña nueva
+change=Cambiar
+d_proj=Proyectos
+proj_new=Proyecto nuevo
+close=Cerrar
+items=elementos
+proj_del=Eliminar proyecto
+c_delproj=¿Eliminar el proyecto «%s»?
+np=Proyecto nuevo
+lk_t=Introduce la contraseña para continuar.
+lk_btn=Desbloquear
+lk_forgot=Olvidé la contraseña
+d_wipe=¿Borrar todos los datos?
+d_wipe_i=Una contraseña olvidada no se puede recuperar. Se borrarán todos los proyectos guardados y el bloqueo con contraseña.
+wipe=Borrar todo
+t_copied=Copiado al portapapeles
+t_saved=Proyecto guardado
+t_lock_on=Bloqueo con contraseña activado
+t_lock_off=Bloqueo con contraseña desactivado
+t_pw_chg=Contraseña cambiada
+t_imp=Proyecto cargado
+t_bad_file=Archivo de proyecto no válido
+t_nosave=No se puede guardar en este navegador`;
+T.fr=`b_cfg=Configurateur
+b_child=Ajouter une ligne enfant
+b_sib=Ajouter une ligne à côté
+b_dup=Dupliquer
+b_del=Supprimer
+b_up=Monter
+b_down=Descendre
+b_ind=Indenter (enfant de la précédente)
+b_out=Désindenter
+b_copy=Copier le texte
+b_txt=Enregistrer en .txt
+b_proj=Projets
+b_new=Nouveau projet
+b_exp=Exporter le projet (.json)
+b_imp=Importer un projet (.json)
+b_lock=Verrouiller le programme
+b_full=Plein écran
+pname=Nom du projet
+f_n=Nom
+f_m=Modèle
+f_i=Adresse IP
+f_x=Description
+empty=Vide. Ouvrez le Configurateur et ajoutez le premier appareil, ou utilisez le plus de la barre de gauche.
+saved=Enregistré
+cfg_t=Configurateur
+add_t=Ajouter un appareil
+add_h=La nouvelle ligne est ajoutée à la ligne sélectionnée.
+m_c=Enfant
+m_s=À côté
+qty=Quantité
+p2=Serveur / NAS
+p3=Ordinateur
+p6=Imprimante
+p7=Identifiant + mot de passe
+p8=Utilisateur
+p9=Mot de passe
+p10=Adresse web
+p11=Ligne vide
+txt_t=Texte du schéma
+fs_t=Ramification sous la racine
+fs_c=Espacée
+fs_z=Compacte
+det_t=Détails (modèle, IP, description)
+det_s=Sur le côté
+det_i=Sur la ligne
+join_t=Liaison sur la ligne
+j_line=Trait
+j_space=Espace
+len=Longueur de la liaison
+frame=Cadre de la racine
+wrap=Retour à la ligne de l'aperçu
+look=Apparence
+th_auto=Auto
+th_light=Clair
+th_dark=Sombre
+col_t=Couleur
+c0=Par défaut
+c1=Bleu
+c2=Vert
+c3=Rouge
+c4=Jaune
+lang_t=Langue
+sec_t=Sécurité
+pw_sw=Mot de passe au démarrage
+pw_chg=Changer le mot de passe
+pw_info=Le mot de passe chiffre les projets enregistrés dans ce navigateur.
+https=Le mot de passe nécessite HTTPS ou localhost.
+prog_t=Programme
+install=Installer l'application
+ios=Pour installer : Partager, puis Sur l'écran d'accueil.
+d_setpw=Définir un mot de passe
+d_setpw_i=Le mot de passe sera demandé à chaque démarrage du programme et les projets enregistrés seront chiffrés. Il est impossible de le récupérer.
+pw=Mot de passe
+pw2=Répétez le mot de passe
+cancel=Annuler
+enable=Activer
+e_short=Le mot de passe doit comporter au moins 4 caractères.
+e_same=Les mots de passe ne correspondent pas.
+d_offpw=Désactiver le mot de passe
+d_offpw_i=Saisissez le mot de passe actuel. Les projets seront enregistrés sans chiffrement.
+pw_cur=Mot de passe actuel
+disable=Désactiver
+e_bad=Mot de passe incorrect.
+d_chgpw=Changer le mot de passe
+pw_new=Nouveau mot de passe
+change=Changer
+d_proj=Projets
+proj_new=Nouveau projet
+close=Fermer
+items=éléments
+proj_del=Supprimer le projet
+c_delproj=Supprimer le projet « %s » ?
+np=Nouveau projet
+lk_t=Saisissez le mot de passe pour continuer.
+lk_btn=Déverrouiller
+lk_forgot=Mot de passe oublié
+d_wipe=Supprimer toutes les données ?
+d_wipe_i=Un mot de passe oublié est irrécupérable. Tous les projets enregistrés et le verrouillage seront supprimés.
+wipe=Tout supprimer
+t_copied=Copié dans le presse-papiers
+t_saved=Projet enregistré
+t_lock_on=Verrouillage par mot de passe activé
+t_lock_off=Verrouillage par mot de passe désactivé
+t_pw_chg=Mot de passe modifié
+t_imp=Projet chargé
+t_bad_file=Fichier de projet invalide
+t_nosave=Enregistrement impossible dans ce navigateur`;
+T.it=`b_cfg=Configuratore
+b_child=Aggiungi riga figlia
+b_sib=Aggiungi riga accanto
+b_dup=Duplica
+b_del=Elimina
+b_up=Su
+b_down=Giù
+b_ind=Rientro (figlia della precedente)
+b_out=Riduci rientro
+b_copy=Copia testo
+b_txt=Salva come .txt
+b_proj=Progetti
+b_new=Nuovo progetto
+b_exp=Esporta progetto (.json)
+b_imp=Importa progetto (.json)
+b_lock=Blocca programma
+b_full=Schermo intero
+pname=Nome del progetto
+f_n=Nome
+f_m=Modello
+f_i=Indirizzo IP
+f_x=Descrizione
+empty=Vuoto. Apri il Configuratore e aggiungi il primo dispositivo, oppure usa il più nella barra a sinistra.
+saved=Salvato
+cfg_t=Configuratore
+add_t=Aggiungi dispositivo
+add_h=La nuova riga va nella riga selezionata.
+m_c=Figlio
+m_s=Accanto
+qty=Quantità
+p2=Server / NAS
+p3=Computer
+p6=Stampante
+p7=Utente + password
+p8=Utente
+p9=Password
+p10=Indirizzo web
+p11=Riga vuota
+txt_t=Testo dello schema
+fs_t=Ramificazione sotto la radice
+fs_c=Distanziata
+fs_z=Compatta
+det_t=Dettagli (modello, IP, descrizione)
+det_s=Di lato
+det_i=In linea
+join_t=Connettore in linea
+j_line=Linea
+j_space=Spazio
+len=Lunghezza del connettore
+frame=Cornice della radice
+wrap=A capo nell'anteprima
+look=Aspetto
+th_auto=Auto
+th_light=Chiaro
+th_dark=Scuro
+col_t=Colore
+c0=Predefinito
+c1=Blu
+c2=Verde
+c3=Rosso
+c4=Giallo
+lang_t=Lingua
+sec_t=Sicurezza
+pw_sw=Password all'avvio
+pw_chg=Cambia password
+pw_info=La password cifra i progetti salvati in questo browser.
+https=La password richiede HTTPS o localhost.
+prog_t=Programma
+install=Installa app
+ios=Per installare: Condividi, poi Aggiungi alla schermata Home.
+d_setpw=Imposta password
+d_setpw_i=La password sarà richiesta a ogni avvio del programma e i progetti salvati verranno cifrati. Non può essere recuperata.
+pw=Password
+pw2=Ripeti la password
+cancel=Annulla
+enable=Attiva
+e_short=La password deve avere almeno 4 caratteri.
+e_same=Le password non coincidono.
+d_offpw=Disattiva password
+d_offpw_i=Inserisci la password attuale. I progetti verranno salvati senza cifratura.
+pw_cur=Password attuale
+disable=Disattiva
+e_bad=Password errata.
+d_chgpw=Cambia password
+pw_new=Nuova password
+change=Cambia
+d_proj=Progetti
+proj_new=Nuovo progetto
+close=Chiudi
+items=voci
+proj_del=Elimina progetto
+c_delproj=Eliminare il progetto «%s»?
+np=Nuovo progetto
+lk_t=Inserisci la password per continuare.
+lk_btn=Sblocca
+lk_forgot=Ho dimenticato la password
+d_wipe=Eliminare tutti i dati?
+d_wipe_i=Una password dimenticata non può essere recuperata. Tutti i progetti salvati e il blocco con password verranno eliminati.
+wipe=Elimina tutto
+t_copied=Copiato negli appunti
+t_saved=Progetto salvato
+t_lock_on=Blocco con password attivato
+t_lock_off=Blocco con password disattivato
+t_pw_chg=Password cambiata
+t_imp=Progetto caricato
+t_bad_file=File di progetto non valido
+t_nosave=Impossibile salvare in questo browser`;
+T.pt=`b_cfg=Configurador
+b_child=Adicionar linha filha
+b_sib=Adicionar linha ao lado
+b_dup=Duplicar
+b_del=Excluir
+b_up=Subir
+b_down=Descer
+b_ind=Recuo (filha da anterior)
+b_out=Reduzir recuo
+b_copy=Copiar texto
+b_txt=Salvar como .txt
+b_proj=Projetos
+b_new=Novo projeto
+b_exp=Exportar projeto (.json)
+b_imp=Importar projeto (.json)
+b_lock=Bloquear programa
+b_full=Tela cheia
+pname=Nome do projeto
+f_n=Nome
+f_m=Modelo
+f_i=Endereço IP
+f_x=Descrição
+empty=Vazio. Abra o Configurador e adicione o primeiro dispositivo, ou use o sinal de mais na barra à esquerda.
+saved=Salvo
+cfg_t=Configurador
+add_t=Adicionar dispositivo
+add_h=A nova linha entra na linha selecionada.
+m_c=Filho
+m_s=Ao lado
+qty=Quantidade
+p2=Servidor / NAS
+p3=Computador
+p6=Impressora
+p7=Usuário + senha
+p8=Usuário
+p9=Senha
+p10=Endereço web
+p11=Linha vazia
+txt_t=Texto do esquema
+fs_t=Ramificação sob a raiz
+fs_c=Espaçada
+fs_z=Compacta
+det_t=Detalhes (modelo, IP, descrição)
+det_s=Ao lado
+det_i=Na linha
+join_t=Conector na linha
+j_line=Linha
+j_space=Espaço
+len=Comprimento do conector
+frame=Moldura da raiz
+wrap=Quebrar linhas da prévia
+look=Aparência
+th_auto=Auto
+th_light=Claro
+th_dark=Escuro
+col_t=Cor
+c0=Padrão
+c1=Azul
+c2=Verde
+c3=Vermelho
+c4=Amarelo
+lang_t=Idioma
+sec_t=Segurança
+pw_sw=Senha ao iniciar
+pw_chg=Alterar senha
+pw_info=A senha criptografa os projetos salvos neste navegador.
+https=A senha exige HTTPS ou localhost.
+prog_t=Programa
+install=Instalar aplicativo
+ios=Para instalar: Compartilhar e depois Adicionar à Tela de Início.
+d_setpw=Definir senha
+d_setpw_i=A senha será exigida sempre que o programa iniciar e os projetos salvos serão criptografados. Ela não pode ser recuperada.
+pw=Senha
+pw2=Repita a senha
+cancel=Cancelar
+enable=Ativar
+e_short=A senha deve ter pelo menos 4 caracteres.
+e_same=As senhas não coincidem.
+d_offpw=Desativar senha
+d_offpw_i=Digite a senha atual. Os projetos serão salvos sem criptografia.
+pw_cur=Senha atual
+disable=Desativar
+e_bad=Senha incorreta.
+d_chgpw=Alterar senha
+pw_new=Nova senha
+change=Alterar
+d_proj=Projetos
+proj_new=Novo projeto
+close=Fechar
+items=itens
+proj_del=Excluir projeto
+c_delproj=Excluir o projeto "%s"?
+np=Novo projeto
+lk_t=Digite a senha para continuar.
+lk_btn=Desbloquear
+lk_forgot=Esqueci a senha
+d_wipe=Excluir todos os dados?
+d_wipe_i=Uma senha esquecida não pode ser recuperada. Todos os projetos salvos e o bloqueio por senha serão excluídos.
+wipe=Excluir tudo
+t_copied=Copiado para a área de transferência
+t_saved=Projeto salvo
+t_lock_on=Bloqueio por senha ativado
+t_lock_off=Bloqueio por senha desativado
+t_pw_chg=Senha alterada
+t_imp=Projeto carregado
+t_bad_file=Arquivo de projeto inválido
+t_nosave=Não é possível salvar neste navegador`;
+T.nl=`b_cfg=Configurator
+b_child=Onderliggende rij toevoegen
+b_sib=Rij ernaast toevoegen
+b_dup=Dupliceren
+b_del=Verwijderen
+b_up=Omhoog
+b_down=Omlaag
+b_ind=Inspringen (onder de vorige)
+b_out=Uitspringen
+b_copy=Tekst kopiëren
+b_txt=Opslaan als .txt
+b_proj=Projecten
+b_new=Nieuw project
+b_exp=Project exporteren (.json)
+b_imp=Project importeren (.json)
+b_lock=Programma vergrendelen
+b_full=Volledig scherm
+pname=Projectnaam
+f_n=Naam
+f_m=Model
+f_i=IP-adres
+f_x=Beschrijving
+empty=Leeg. Open de Configurator en voeg het eerste apparaat toe, of gebruik de plus in de balk links.
+saved=Opgeslagen
+cfg_t=Configurator
+add_t=Apparaat toevoegen
+add_h=De nieuwe rij komt in de geselecteerde rij.
+m_c=Onderliggend
+m_s=Ernaast
+qty=Aantal
+p2=Server / NAS
+p3=Computer
+p6=Printer
+p7=Login + wachtwoord
+p8=Gebruiker
+p9=Wachtwoord
+p10=Webadres
+p11=Lege rij
+txt_t=Tekst van het schema
+fs_t=Vertakking onder de wortel
+fs_c=Ruim
+fs_z=Compact
+det_t=Details (model, IP, beschrijving)
+det_s=Aan de zijkant
+det_i=In de regel
+join_t=Verbinding in de regel
+j_line=Lijn
+j_space=Spatie
+len=Lengte van de verbinding
+frame=Kader om de wortel
+wrap=Voorbeeld laten teruglopen
+look=Uiterlijk
+th_auto=Auto
+th_light=Licht
+th_dark=Donker
+col_t=Kleur
+c0=Standaard
+c1=Blauw
+c2=Groen
+c3=Rood
+c4=Geel
+lang_t=Taal
+sec_t=Beveiliging
+pw_sw=Wachtwoord bij het starten
+pw_chg=Wachtwoord wijzigen
+pw_info=Het wachtwoord versleutelt opgeslagen projecten in deze browser.
+https=Wachtwoord vereist HTTPS of localhost.
+prog_t=Programma
+install=App installeren
+ios=Installeren: Deel, daarna Zet op beginscherm.
+d_setpw=Wachtwoord instellen
+d_setpw_i=Het wachtwoord is bij elke start van het programma nodig en opgeslagen projecten worden versleuteld. Het kan niet worden hersteld.
+pw=Wachtwoord
+pw2=Herhaal wachtwoord
+cancel=Annuleren
+enable=Inschakelen
+e_short=Het wachtwoord moet minstens 4 tekens hebben.
+e_same=De wachtwoorden komen niet overeen.
+d_offpw=Wachtwoord uitschakelen
+d_offpw_i=Voer het huidige wachtwoord in. Projecten worden dan onversleuteld opgeslagen.
+pw_cur=Huidig wachtwoord
+disable=Uitschakelen
+e_bad=Onjuist wachtwoord.
+d_chgpw=Wachtwoord wijzigen
+pw_new=Nieuw wachtwoord
+change=Wijzigen
+d_proj=Projecten
+proj_new=Nieuw project
+close=Sluiten
+items=items
+proj_del=Project verwijderen
+c_delproj=Project "%s" verwijderen?
+np=Nieuw project
+lk_t=Voer het wachtwoord in om door te gaan.
+lk_btn=Ontgrendelen
+lk_forgot=Wachtwoord vergeten
+d_wipe=Alle gegevens verwijderen?
+d_wipe_i=Een vergeten wachtwoord kan niet worden hersteld. Alle opgeslagen projecten en de wachtwoordvergrendeling worden verwijderd.
+wipe=Alles verwijderen
+t_copied=Gekopieerd naar klembord
+t_saved=Project opgeslagen
+t_lock_on=Wachtwoordvergrendeling ingeschakeld
+t_lock_off=Wachtwoordvergrendeling uitgeschakeld
+t_pw_chg=Wachtwoord gewijzigd
+t_imp=Project geladen
+t_bad_file=Ongeldig projectbestand
+t_nosave=Opslaan is in deze browser niet mogelijk`;
+T.cs=`b_cfg=Konfigurátor
+b_child=Přidat podřízený řádek
+b_sib=Přidat řádek vedle
+b_dup=Duplikovat
+b_del=Smazat
+b_up=Nahoru
+b_down=Dolů
+b_ind=Odsadit (podřízený předchozího)
+b_out=Zrušit odsazení
+b_copy=Kopírovat text
+b_txt=Uložit jako .txt
+b_proj=Projekty
+b_new=Nový projekt
+b_exp=Exportovat projekt (.json)
+b_imp=Importovat projekt (.json)
+b_lock=Zamknout program
+b_full=Celá obrazovka
+pname=Název projektu
+f_n=Název
+f_m=Model
+f_i=IP adresa
+f_x=Popis
+empty=Prázdno. Otevři Konfigurátor a přidej první zařízení, nebo použij plus na levém panelu.
+saved=Uloženo
+cfg_t=Konfigurátor
+add_t=Přidat zařízení
+add_h=Nový řádek se vloží do vybraného řádku.
+m_c=Podřízený
+m_s=Vedle
+qty=Počet
+p2=Server / NAS
+p3=Počítač
+p6=Tiskárna
+p7=Login + heslo
+p8=Uživatel
+p9=Heslo
+p10=Webová adresa
+p11=Prázdný řádek
+txt_t=Text schématu
+fs_t=Větvení pod kořenem
+fs_c=Rozložené
+fs_z=Kompaktní
+det_t=Podrobnosti (model, IP, popis)
+det_s=Na straně
+det_i=V řádku
+join_t=Spojka v řádku
+j_line=Čára
+j_space=Mezera
+len=Délka spojky
+frame=Rámeček kořene
+wrap=Zalamovat náhled
+look=Vzhled
+th_auto=Auto
+th_light=Světlý
+th_dark=Tmavý
+col_t=Barva
+c0=Výchozí
+c1=Modrá
+c2=Zelená
+c3=Červená
+c4=Žlutá
+lang_t=Jazyk
+sec_t=Zabezpečení
+pw_sw=Heslo při spuštění
+pw_chg=Změnit heslo
+pw_info=Heslo šifruje uložené projekty v tomto prohlížeči.
+https=Heslo vyžaduje HTTPS nebo localhost.
+prog_t=Program
+install=Nainstalovat aplikaci
+ios=Instalace: Sdílet, poté Přidat na plochu.
+d_setpw=Nastavit heslo
+d_setpw_i=Heslo se bude vyžadovat při každém spuštění programu a uložené projekty budou zašifrovány. Nelze je obnovit.
+pw=Heslo
+pw2=Zopakuj heslo
+cancel=Zrušit
+enable=Zapnout
+e_short=Heslo musí mít alespoň 4 znaky.
+e_same=Hesla se neshodují.
+d_offpw=Vypnout heslo
+d_offpw_i=Zadej aktuální heslo. Projekty se budou ukládat bez šifrování.
+pw_cur=Aktuální heslo
+disable=Vypnout
+e_bad=Nesprávné heslo.
+d_chgpw=Změnit heslo
+pw_new=Nové heslo
+change=Změnit
+d_proj=Projekty
+proj_new=Nový projekt
+close=Zavřít
+items=položek
+proj_del=Smazat projekt
+c_delproj=Smazat projekt „%s“?
+np=Nový projekt
+lk_t=Pro pokračování zadej heslo.
+lk_btn=Odemknout
+lk_forgot=Zapomněl jsem heslo
+d_wipe=Smazat všechna data?
+d_wipe_i=Zapomenuté heslo nelze obnovit. Všechny uložené projekty a zámek heslem budou smazány.
+wipe=Smazat vše
+t_copied=Zkopírováno do schránky
+t_saved=Projekt uložen
+t_lock_on=Zámek heslem zapnut
+t_lock_off=Zámek heslem vypnut
+t_pw_chg=Heslo změněno
+t_imp=Projekt načten
+t_bad_file=Neplatný soubor projektu
+t_nosave=V tomto prohlížeči nelze ukládat`;
+T.uk=`b_cfg=Конфігуратор
+b_child=Додати підрядний рядок
+b_sib=Додати рядок поруч
+b_dup=Дублювати
+b_del=Видалити
+b_up=Вгору
+b_down=Вниз
+b_ind=Відступ (підрядний попереднього)
+b_out=Прибрати відступ
+b_copy=Копіювати текст
+b_txt=Зберегти як .txt
+b_proj=Проєкти
+b_new=Новий проєкт
+b_exp=Експортувати проєкт (.json)
+b_imp=Імпортувати проєкт (.json)
+b_lock=Заблокувати програму
+b_full=На весь екран
+pname=Назва проєкту
+f_n=Назва
+f_m=Модель
+f_i=IP-адреса
+f_x=Опис
+empty=Порожньо. Відкрийте Конфігуратор і додайте перший пристрій або скористайтеся плюсом на лівій панелі.
+saved=Збережено
+cfg_t=Конфігуратор
+add_t=Додати пристрій
+add_h=Новий рядок потрапить у вибраний рядок.
+m_c=Підрядний
+m_s=Поруч
+qty=Кількість
+p2=Сервер / NAS
+p3=Комп'ютер
+p6=Принтер
+p7=Логін + пароль
+p8=Користувач
+p9=Пароль
+p10=Веб-адреса
+p11=Порожній рядок
+txt_t=Текст схеми
+fs_t=Розгалуження під коренем
+fs_c=Розсунуте
+fs_z=Компактне
+det_t=Подробиці (модель, IP, опис)
+det_s=Збоку
+det_i=У рядку
+join_t=З'єднання в рядку
+j_line=Лінія
+j_space=Пробіл
+len=Довжина з'єднання
+frame=Рамка кореня
+wrap=Переносити рядки перегляду
+look=Вигляд
+th_auto=Авто
+th_light=Світлий
+th_dark=Темний
+col_t=Колір
+c0=Типовий
+c1=Синій
+c2=Зелений
+c3=Червоний
+c4=Жовтий
+lang_t=Мова
+sec_t=Безпека
+pw_sw=Пароль під час запуску
+pw_chg=Змінити пароль
+pw_info=Пароль шифрує збережені проєкти в цьому браузері.
+https=Пароль потребує HTTPS або localhost.
+prog_t=Програма
+install=Установити застосунок
+ios=Щоб установити: Поділитися, потім На початковий екран.
+d_setpw=Встановити пароль
+d_setpw_i=Пароль вимагатиметься під час кожного запуску програми, а збережені проєкти буде зашифровано. Його неможливо відновити.
+pw=Пароль
+pw2=Повторіть пароль
+cancel=Скасувати
+enable=Увімкнути
+e_short=Пароль має містити щонайменше 4 символи.
+e_same=Паролі не збігаються.
+d_offpw=Вимкнути пароль
+d_offpw_i=Введіть поточний пароль. Проєкти зберігатимуться без шифрування.
+pw_cur=Поточний пароль
+disable=Вимкнути
+e_bad=Неправильний пароль.
+d_chgpw=Змінити пароль
+pw_new=Новий пароль
+change=Змінити
+d_proj=Проєкти
+proj_new=Новий проєкт
+close=Закрити
+items=елементів
+proj_del=Видалити проєкт
+c_delproj=Видалити проєкт «%s»?
+np=Новий проєкт
+lk_t=Введіть пароль, щоб продовжити.
+lk_btn=Розблокувати
+lk_forgot=Я забув пароль
+d_wipe=Видалити всі дані?
+d_wipe_i=Забутий пароль неможливо відновити. Усі збережені проєкти та блокування паролем буде видалено.
+wipe=Видалити все
+t_copied=Скопійовано в буфер обміну
+t_saved=Проєкт збережено
+t_lock_on=Блокування паролем увімкнено
+t_lock_off=Блокування паролем вимкнено
+t_pw_chg=Пароль змінено
+t_imp=Проєкт завантажено
+t_bad_file=Недійсний файл проєкту
+t_nosave=У цьому браузері не можна зберегти`;
+T.ru=`b_cfg=Конфигуратор
+b_child=Добавить вложенную строку
+b_sib=Добавить строку рядом
+b_dup=Дублировать
+b_del=Удалить
+b_up=Вверх
+b_down=Вниз
+b_ind=Отступ (вложить в предыдущую)
+b_out=Убрать отступ
+b_copy=Копировать текст
+b_txt=Сохранить как .txt
+b_proj=Проекты
+b_new=Новый проект
+b_exp=Экспорт проекта (.json)
+b_imp=Импорт проекта (.json)
+b_lock=Заблокировать программу
+b_full=Во весь экран
+pname=Название проекта
+f_n=Название
+f_m=Модель
+f_i=IP-адрес
+f_x=Описание
+empty=Пусто. Откройте Конфигуратор и добавьте первое устройство или используйте плюс на левой панели.
+saved=Сохранено
+cfg_t=Конфигуратор
+add_t=Добавить устройство
+add_h=Новая строка попадёт в выбранную строку.
+m_c=Вложенное
+m_s=Рядом
+qty=Количество
+p2=Сервер / NAS
+p3=Компьютер
+p6=Принтер
+p7=Логин + пароль
+p8=Пользователь
+p9=Пароль
+p10=Веб-адрес
+p11=Пустая строка
+txt_t=Текст схемы
+fs_t=Ветвление под корнем
+fs_c=Раздвинутое
+fs_z=Компактное
+det_t=Подробности (модель, IP, описание)
+det_s=Сбоку
+det_i=В строке
+join_t=Соединитель в строке
+j_line=Линия
+j_space=Пробел
+len=Длина соединителя
+frame=Рамка корня
+wrap=Переносить строки просмотра
+look=Внешний вид
+th_auto=Авто
+th_light=Светлая
+th_dark=Тёмная
+col_t=Цвет
+c0=По умолчанию
+c1=Синий
+c2=Зелёный
+c3=Красный
+c4=Жёлтый
+lang_t=Язык
+sec_t=Безопасность
+pw_sw=Пароль при запуске
+pw_chg=Сменить пароль
+pw_info=Пароль шифрует сохранённые проекты в этом браузере.
+https=Для пароля нужен HTTPS или localhost.
+prog_t=Программа
+install=Установить приложение
+ios=Для установки: Поделиться, затем На экран «Домой».
+d_setpw=Задать пароль
+d_setpw_i=Пароль будет запрашиваться при каждом запуске программы, а сохранённые проекты будут зашифрованы. Восстановить его нельзя.
+pw=Пароль
+pw2=Повторите пароль
+cancel=Отмена
+enable=Включить
+e_short=Пароль должен содержать не менее 4 символов.
+e_same=Пароли не совпадают.
+d_offpw=Отключить пароль
+d_offpw_i=Введите текущий пароль. Проекты будут сохраняться без шифрования.
+pw_cur=Текущий пароль
+disable=Отключить
+e_bad=Неверный пароль.
+d_chgpw=Сменить пароль
+pw_new=Новый пароль
+change=Сменить
+d_proj=Проекты
+proj_new=Новый проект
+close=Закрыть
+items=элементов
+proj_del=Удалить проект
+c_delproj=Удалить проект «%s»?
+np=Новый проект
+lk_t=Введите пароль, чтобы продолжить.
+lk_btn=Разблокировать
+lk_forgot=Я забыл пароль
+d_wipe=Удалить все данные?
+d_wipe_i=Забытый пароль восстановить нельзя. Все сохранённые проекты и блокировка паролем будут удалены.
+wipe=Удалить всё
+t_copied=Скопировано в буфер обмена
+t_saved=Проект сохранён
+t_lock_on=Блокировка паролем включена
+t_lock_off=Блокировка паролем отключена
+t_pw_chg=Пароль изменён
+t_imp=Проект загружен
+t_bad_file=Недопустимый файл проекта
+t_nosave=В этом браузере сохранение невозможно`;
+T.tr=`b_cfg=Yapılandırıcı
+b_child=Alt satır ekle
+b_sib=Yanına satır ekle
+b_dup=Çoğalt
+b_del=Sil
+b_up=Yukarı
+b_down=Aşağı
+b_ind=Girinti (öncekinin altına)
+b_out=Girintiyi azalt
+b_copy=Metni kopyala
+b_txt=.txt olarak kaydet
+b_proj=Projeler
+b_new=Yeni proje
+b_exp=Projeyi dışa aktar (.json)
+b_imp=Projeyi içe aktar (.json)
+b_lock=Programı kilitle
+b_full=Tam ekran
+pname=Proje adı
+f_n=Ad
+f_m=Model
+f_i=IP adresi
+f_x=Açıklama
+empty=Boş. Yapılandırıcıyı açıp ilk cihazı ekleyin veya soldaki çubuktaki artıyı kullanın.
+saved=Kaydedildi
+cfg_t=Yapılandırıcı
+add_t=Cihaz ekle
+add_h=Yeni satır seçili satırın içine eklenir.
+m_c=Alt öğe
+m_s=Yanına
+qty=Adet
+p2=Sunucu / NAS
+p3=Bilgisayar
+p6=Yazıcı
+p7=Kullanıcı + parola
+p8=Kullanıcı
+p9=Parola
+p10=Web adresi
+p11=Boş satır
+txt_t=Şema metni
+fs_c=Geniş
+fs_t=Kökün altındaki dallanma
+fs_z=Sıkı
+det_t=Ayrıntılar (model, IP, açıklama)
+det_s=Yanda
+det_i=Satır içinde
+join_t=Satır içi bağlantı
+j_line=Çizgi
+j_space=Boşluk
+len=Bağlantı uzunluğu
+frame=Kök çerçevesi
+wrap=Önizlemeyi sarmala
+look=Görünüm
+th_auto=Otomatik
+th_light=Açık
+th_dark=Koyu
+col_t=Renk
+c0=Varsayılan
+c1=Mavi
+c2=Yeşil
+c3=Kırmızı
+c4=Sarı
+lang_t=Dil
+sec_t=Güvenlik
+pw_sw=Açılışta parola
+pw_chg=Parolayı değiştir
+pw_info=Parola, bu tarayıcıdaki kayıtlı projeleri şifreler.
+https=Parola için HTTPS veya localhost gerekir.
+prog_t=Program
+install=Uygulamayı yükle
+ios=Yüklemek için: Paylaş, ardından Ana Ekrana Ekle.
+d_setpw=Parola belirle
+d_setpw_i=Parola program her açıldığında istenecek ve kayıtlı projeler şifrelenecek. Geri alınamaz.
+pw=Parola
+pw2=Parolayı tekrarla
+cancel=İptal
+enable=Etkinleştir
+e_short=Parola en az 4 karakter olmalı.
+e_same=Parolalar eşleşmiyor.
+d_offpw=Parolayı kapat
+d_offpw_i=Mevcut parolayı girin. Projeler şifresiz kaydedilecek.
+pw_cur=Mevcut parola
+disable=Kapat
+e_bad=Yanlış parola.
+d_chgpw=Parolayı değiştir
+pw_new=Yeni parola
+change=Değiştir
+d_proj=Projeler
+proj_new=Yeni proje
+close=Kapat
+items=öğe
+proj_del=Projeyi sil
+c_delproj="%s" projesi silinsin mi?
+np=Yeni proje
+lk_t=Devam etmek için parolayı girin.
+lk_btn=Kilidi aç
+lk_forgot=Parolamı unuttum
+d_wipe=Tüm veriler silinsin mi?
+d_wipe_i=Unutulan parola geri alınamaz. Tüm kayıtlı projeler ve parola kilidi silinecek.
+wipe=Hepsini sil
+t_copied=Panoya kopyalandı
+t_saved=Proje kaydedildi
+t_lock_on=Parola kilidi etkin
+t_lock_off=Parola kilidi kapalı
+t_pw_chg=Parola değiştirildi
+t_imp=Proje yüklendi
+t_bad_file=Geçersiz proje dosyası
+t_nosave=Bu tarayıcıda kaydedilemiyor`;
+T.ja=`b_cfg=設定
+b_child=子の行を追加
+b_sib=隣に行を追加
+b_dup=複製
+b_del=削除
+b_up=上へ
+b_down=下へ
+b_ind=インデント（直前の子にする）
+b_out=インデント解除
+b_copy=テキストをコピー
+b_txt=.txt として保存
+b_proj=プロジェクト
+b_new=新規プロジェクト
+b_exp=プロジェクトを書き出す (.json)
+b_imp=プロジェクトを読み込む (.json)
+b_lock=プログラムをロック
+b_full=全画面
+pname=プロジェクト名
+f_n=名前
+f_m=モデル
+f_i=IPアドレス
+f_x=説明
+empty=空です。設定を開いて最初の機器を追加するか、左のバーのプラスを使ってください。
+saved=保存済み
+cfg_t=設定
+add_t=機器を追加
+add_h=新しい行は選択中の行に追加されます。
+m_c=子
+m_s=隣
+qty=数量
+p2=サーバー / NAS
+p3=パソコン
+p6=プリンター
+p7=ログイン + パスワード
+p8=ユーザー
+p9=パスワード
+p10=Webアドレス
+p11=空の行
+txt_t=構成図のテキスト
+fs_t=ルート下の分岐
+fs_c=広め
+fs_z=コンパクト
+det_t=詳細（モデル、IP、説明）
+det_s=横に表示
+det_i=同じ行に表示
+join_t=行内の連結
+j_line=線
+j_space=スペース
+len=連結の長さ
+frame=ルートの枠
+wrap=プレビューを折り返す
+look=外観
+th_auto=自動
+th_light=ライト
+th_dark=ダーク
+col_t=色
+c0=標準
+c1=青
+c2=緑
+c3=赤
+c4=黄
+lang_t=言語
+sec_t=セキュリティ
+pw_sw=起動時にパスワード
+pw_chg=パスワードを変更
+pw_info=パスワードはこのブラウザーに保存したプロジェクトを暗号化します。
+https=パスワードにはHTTPSまたはlocalhostが必要です。
+prog_t=プログラム
+install=アプリをインストール
+ios=インストール方法：共有からホーム画面に追加。
+d_setpw=パスワードを設定
+d_setpw_i=プログラムを起動するたびにパスワードが必要になり、保存したプロジェクトは暗号化されます。パスワードは復元できません。
+pw=パスワード
+pw2=パスワードを再入力
+cancel=キャンセル
+enable=有効にする
+e_short=パスワードは4文字以上にしてください。
+e_same=パスワードが一致しません。
+d_offpw=パスワードを無効にする
+d_offpw_i=現在のパスワードを入力してください。プロジェクトは暗号化されずに保存されます。
+pw_cur=現在のパスワード
+disable=無効にする
+e_bad=パスワードが違います。
+d_chgpw=パスワードを変更
+pw_new=新しいパスワード
+change=変更
+d_proj=プロジェクト
+proj_new=新規プロジェクト
+close=閉じる
+items=件
+proj_del=プロジェクトを削除
+c_delproj=プロジェクト「%s」を削除しますか？
+np=新規プロジェクト
+lk_t=続けるにはパスワードを入力してください。
+lk_btn=ロック解除
+lk_forgot=パスワードを忘れた
+d_wipe=すべてのデータを削除しますか？
+d_wipe_i=忘れたパスワードは復元できません。保存したプロジェクトとパスワードロックがすべて削除されます。
+wipe=すべて削除
+t_copied=クリップボードにコピーしました
+t_saved=プロジェクトを保存しました
+t_lock_on=パスワードロックを有効にしました
+t_lock_off=パスワードロックを無効にしました
+t_pw_chg=パスワードを変更しました
+t_imp=プロジェクトを読み込みました
+t_bad_file=無効なプロジェクトファイルです
+t_nosave=このブラウザーでは保存できません`;
+T.zh=`b_cfg=配置器
+b_child=添加子行
+b_sib=在旁边添加行
+b_dup=复制
+b_del=删除
+b_up=上移
+b_down=下移
+b_ind=缩进（成为上一项的子项）
+b_out=减少缩进
+b_copy=复制文本
+b_txt=另存为 .txt
+b_proj=项目
+b_new=新建项目
+b_exp=导出项目 (.json)
+b_imp=导入项目 (.json)
+b_lock=锁定程序
+b_full=全屏
+pname=项目名称
+f_n=名称
+f_m=型号
+f_i=IP 地址
+f_x=说明
+empty=空白。打开配置器添加第一台设备，或使用左侧栏的加号。
+saved=已保存
+cfg_t=配置器
+add_t=添加设备
+add_h=新行会加入所选行。
+m_c=子项
+m_s=旁边
+qty=数量
+p2=服务器 / NAS
+p3=电脑
+p6=打印机
+p7=账号 + 密码
+p8=用户
+p9=密码
+p10=网址
+p11=空行
+txt_t=结构图文本
+fs_t=根节点下的分支
+fs_c=宽松
+fs_z=紧凑
+det_t=详情（型号、IP、说明）
+det_s=显示在侧边
+det_i=同一行
+join_t=行内连接符
+j_line=线条
+j_space=空格
+len=连接符长度
+frame=根节点边框
+wrap=预览自动换行
+look=外观
+th_auto=自动
+th_light=浅色
+th_dark=深色
+col_t=颜色
+c0=默认
+c1=蓝色
+c2=绿色
+c3=红色
+c4=黄色
+lang_t=语言
+sec_t=安全
+pw_sw=启动时需要密码
+pw_chg=更改密码
+pw_info=密码会加密此浏览器中保存的项目。
+https=密码功能需要 HTTPS 或 localhost。
+prog_t=程序
+install=安装应用
+ios=安装方法：点按分享，然后选择添加到主屏幕。
+d_setpw=设置密码
+d_setpw_i=每次启动程序都需要输入密码，已保存的项目将被加密。密码无法找回。
+pw=密码
+pw2=再次输入密码
+cancel=取消
+enable=启用
+e_short=密码至少需要 4 个字符。
+e_same=两次输入的密码不一致。
+d_offpw=关闭密码
+d_offpw_i=请输入当前密码。项目将不加密保存。
+pw_cur=当前密码
+disable=关闭
+e_bad=密码错误。
+d_chgpw=更改密码
+pw_new=新密码
+change=更改
+d_proj=项目
+proj_new=新建项目
+close=关闭
+items=项
+proj_del=删除项目
+c_delproj=删除项目“%s”？
+np=新建项目
+lk_t=请输入密码以继续。
+lk_btn=解锁
+lk_forgot=忘记密码
+d_wipe=删除所有数据？
+d_wipe_i=忘记的密码无法找回。所有已保存的项目和密码锁都将被删除。
+wipe=全部删除
+t_copied=已复制到剪贴板
+t_saved=项目已保存
+t_lock_on=密码锁已启用
+t_lock_off=密码锁已关闭
+t_pw_chg=密码已更改
+t_imp=项目已加载
+t_bad_file=项目文件无效
+t_nosave=无法在此浏览器中保存`;
+T.ko=`b_cfg=구성기
+b_child=하위 행 추가
+b_sib=옆에 행 추가
+b_dup=복제
+b_del=삭제
+b_up=위로
+b_down=아래로
+b_ind=들여쓰기 (이전 항목의 하위로)
+b_out=내어쓰기
+b_copy=텍스트 복사
+b_txt=.txt로 저장
+b_proj=프로젝트
+b_new=새 프로젝트
+b_exp=프로젝트 내보내기 (.json)
+b_imp=프로젝트 가져오기 (.json)
+b_lock=프로그램 잠금
+b_full=전체 화면
+pname=프로젝트 이름
+f_n=이름
+f_m=모델
+f_i=IP 주소
+f_x=설명
+empty=비어 있습니다. 구성기를 열어 첫 번째 장치를 추가하거나 왼쪽 막대의 더하기를 사용하세요.
+saved=저장됨
+cfg_t=구성기
+add_t=장치 추가
+add_h=새 행은 선택한 행 안에 들어갑니다.
+m_c=하위
+m_s=옆
+qty=수량
+p2=서버 / NAS
+p3=컴퓨터
+p6=프린터
+p7=로그인 + 비밀번호
+p8=사용자
+p9=비밀번호
+p10=웹 주소
+p11=빈 행
+txt_t=구성도 텍스트
+fs_t=루트 아래 분기
+fs_c=넓게
+fs_z=촘촘하게
+det_t=세부 정보 (모델, IP, 설명)
+det_s=옆에 표시
+det_i=한 줄에 표시
+join_t=줄 안 연결선
+j_line=선
+j_space=공백
+len=연결선 길이
+frame=루트 테두리
+wrap=미리보기 줄바꿈
+look=모양
+th_auto=자동
+th_light=밝게
+th_dark=어둡게
+col_t=색상
+c0=기본
+c1=파랑
+c2=초록
+c3=빨강
+c4=노랑
+lang_t=언어
+sec_t=보안
+pw_sw=시작할 때 비밀번호
+pw_chg=비밀번호 변경
+pw_info=비밀번호는 이 브라우저에 저장된 프로젝트를 암호화합니다.
+https=비밀번호에는 HTTPS 또는 localhost가 필요합니다.
+prog_t=프로그램
+install=앱 설치
+ios=설치 방법: 공유 후 홈 화면에 추가.
+d_setpw=비밀번호 설정
+d_setpw_i=프로그램을 시작할 때마다 비밀번호가 필요하며 저장된 프로젝트는 암호화됩니다. 복구할 수 없습니다.
+pw=비밀번호
+pw2=비밀번호 다시 입력
+cancel=취소
+enable=사용
+e_short=비밀번호는 4자 이상이어야 합니다.
+e_same=비밀번호가 일치하지 않습니다.
+d_offpw=비밀번호 끄기
+d_offpw_i=현재 비밀번호를 입력하세요. 프로젝트는 암호화 없이 저장됩니다.
+pw_cur=현재 비밀번호
+disable=끄기
+e_bad=비밀번호가 올바르지 않습니다.
+d_chgpw=비밀번호 변경
+pw_new=새 비밀번호
+change=변경
+d_proj=프로젝트
+proj_new=새 프로젝트
+close=닫기
+items=개 항목
+proj_del=프로젝트 삭제
+c_delproj="%s" 프로젝트를 삭제할까요?
+np=새 프로젝트
+lk_t=계속하려면 비밀번호를 입력하세요.
+lk_btn=잠금 해제
+lk_forgot=비밀번호를 잊었어요
+d_wipe=모든 데이터를 삭제할까요?
+d_wipe_i=잊어버린 비밀번호는 복구할 수 없습니다. 저장된 모든 프로젝트와 비밀번호 잠금이 삭제됩니다.
+wipe=모두 삭제
+t_copied=클립보드에 복사했습니다
+t_saved=프로젝트를 저장했습니다
+t_lock_on=비밀번호 잠금을 켰습니다
+t_lock_off=비밀번호 잠금을 껐습니다
+t_pw_chg=비밀번호를 변경했습니다
+t_imp=프로젝트를 불러왔습니다
+t_bad_file=잘못된 프로젝트 파일입니다
+t_nosave=이 브라우저에서는 저장할 수 없습니다`;
+const LANGS=[['pl','Polski'],['en','English'],['de','Deutsch'],['es','Español'],['fr','Français'],['it','Italiano'],['pt','Português'],['nl','Nederlands'],['cs','Čeština'],['uk','Українська'],['ru','Русский'],['tr','Türkçe'],['ja','日本語'],['zh','中文'],['ko','한국어'],['bin','01000010 01001001 01001110']];
+const MAPS={};
+const getMap=c=>MAPS[c]||(MAPS[c]=Object.fromEntries((T[c]||'').split('\n').filter(Boolean).map(l=>{const i=l.indexOf('=');return[l.slice(0,i),l.slice(i+1)]})));
+const toBin=s=>Array.from(new TextEncoder().encode(s),b=>b.toString(2).padStart(8,'0')).join(' ');
+function t(k,a){
+const l=O.lang==='bin'?'en':O.lang;
+let s=getMap(l)[k];
+if(s==null)s=getMap('en')[k];
+if(s==null)s=getMap('pl')[k];
+if(s==null)s=k;
+if(a!=null)s=s.replace('%s',a);
+return O.lang==='bin'?toBin(s):s}
+const $=s=>document.querySelector(s);
+const E=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const autoLang=()=>{const n=(navigator.language||'en').toLowerCase().slice(0,2);return LANGS.some(l=>l[0]===n)?n:'en'};
+const OPT0={cs:'u',frame:1,fs:'c',det:'s',join:'space',len:3,wrap:0,theme:'auto',col:'0',lang:autoLang()};
+let uid=1,sel=null,mode='c',qty=1,skipSel=false,newIds=[],lastSave=0,P=null,DB={cur:null,list:[]},KEY=null,saveT=0,locked=false,fails=0,ip=null,tt=0,O=Object.assign({},OPT0);
+const N=(n,m='',i='',x='',c=[],d=0)=>({id:uid++,n,m,i,x,c,d});
+const fix=a=>(Array.isArray(a)?a:[]).map(n=>({id:uid++,n:String(n&&n.n||''),m:String(n&&n.m||''),i:String(n&&n.i||''),x:String(n&&n.x||''),d:n&&n.d?1:0,c:fix(n&&n.c)}));
+const PRE=[
+{n:'Router',d:1,i:'router'},
+{n:'switch',d:1,i:'switch'},
+{n:'Nas',d:1,i:'server'},
+{n:'PC',d:1,i:'pc'},
+{n:'Raspberry',m:'Raspberry pi 3 b+',d:1,i:'chip'},
+{n:'AP',d:1,i:'wifi'},
+{n:'Drukarka',d:1,i:'print'},
+{n:'User: ',c:['Password: '],i:'user'},
+{n:'User: ',i:'user'},
+{n:'Password: ',i:'key'},
+{n:'http://',i:'globe'},
+{n:'',i:'plus'}];
+const PA={
+cfg:'M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M6 15v4',
+child:'M6 4v8a3 3 0 0 0 3 3h9M15 12l3 3-3 3',
+plus:'M12 5v14M5 12h14',
+dup:'M4 4h10v10H4zM10 10h10v10H10z',
+del:'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',
+up:'M12 19V5M6 11l6-6 6 6',
+down:'M12 5v14M6 13l6 6 6-6',
+ind:'M4 6h16M10 12h10M10 18h10M4 9l3 3-3 3',
+outd:'M4 6h16M10 12h10M10 18h10M7 9l-3 3 3 3',
+copy:'M9 4h10v12H9zM5 8v12h10',
+txt:'M12 4v11M7 11l5 5 5-5M5 20h14',
+save:'M5 4h11l3 3v13H5zM8 4v5h7M8 20v-6h8v6',
+open:'M12 16V4M7 9l5-5 5 5M5 20h14',
+proj:'M3 6h6l2 2h10v11H3z',
+nw:'M6 3h8l4 4v14H6zM14 3v4h4M12 11v6M9 14h6',
+lock:'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v9H5zM12 15v2',
+full:'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
+router:'M4 14h16v5H4zM8 16.5h.01M12 16.5h.01M7 14L5 7M17 14l2-7',
+switch:'M3 8h18v8H3zM7 12h.01M11 12h.01M15 12h.01M19 12h.01',
+server:'M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01',
+pc:'M3 5h18v11H3zM8 20h8M12 16v4',
+chip:'M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4',
+wifi:'M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01',
+print:'M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z',
+user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20a8 8 0 0 1 16 0',
+key:'M14 4a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM10.5 12.5L4 19v2h3v-2h2v-2h2',
+globe:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
+dot:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'};
+const ic=(p,s=20)=>'<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+p+'"/></svg>';
+const find=(id,a=P.roots,p=null)=>{for(let k=0;k<a.length;k++){if(a[k].id===id)return{n:a[k],a,k,p};const r=find(id,a[k].c,a[k]);if(r)return r}return null};
+const dev=n=>n.d||n.m||n.i||n.c.some(dev);
+const dt=n=>[n.m&&'('+n.m+')',n.i&&'['+n.i+']',n.x].filter(Boolean);
+const inl=n=>{
+if(O.join==='line')return[n.n,n.m&&'('+n.m+')',n.i&&'['+n.i+']',n.x].filter(Boolean).join('─'.repeat(O.len));
+return(n.n+(n.m?'('+n.m+')':'')+(n.i?' ['+n.i+']':'')+(n.x?' '+n.x:'')).replace(/^\s+/,'')};
+function render(n,pf,last,top){
+const side=O.det==='s'&&!top,kids=n.c;
+const cp=top?'':pf+(last?' ':'│');
+const rows=[(top?'':pf+(last?'└':'├')+(kids.length?'┬':''))+(side?n.n:inl(n))];
+kids.forEach((k,j)=>rows.push(...render(k,cp,j===kids.length-1,false)));
+const D=side?dt(n):[];
+if(D.length){
+while(rows.length<D.length+1)rows.push(cp);
+let C=0;
+for(let j=0;j<=D.length;j++)C=Math.max(C,rows[j].length);
+C++;
+rows[0]=rows[0].padEnd(C,'─')+'┐';
+D.forEach((d,j)=>{rows[j+1]=rows[j+1].padEnd(C+j,' ')+'└'+(j<D.length-1?'┬':'')+d})}
+return rows.map(x=>x.replace(/\s+$/,''))}
+const ASC={'├':'+','└':'\\','┬':'-','┐':'+','│':'|','─':'-','╔':'+','╚':'+','╤':'+','╦':'+','═':'=','║':'|','╕':'+','╗':'+'};
+function txt(){
+const r=[],z=O.fs==='z';
+P.roots.forEach((t,i)=>{
+if(i)r.push('');
+const at=t.c.filter(k=>!dev(k)),ds=t.c.filter(dev),k=ds.length;
+if(!O.frame||!k){r.push(...render(t,'',true,true));return}
+r.push('╔═─'+inl(t));
+at.forEach((a,j)=>r.push(...render(a,'║',j===at.length-1,false)));
+r.push(z?'╚'+'╦'.repeat(k-1)+'╕':'╚'+(k===1?'╕':'╤'+'══╤'.repeat(k-2)+'══╕'));
+r.push(z?' '+'│'.repeat(k):(' '+'│  '.repeat(k)).trimEnd());
+ds.forEach((d,j)=>r.push(...render(d,z?' '+'│'.repeat(k-1-j):' '+'│  '.repeat(k-1-j),true,false)))});
+let s=r.join('\n');
+if(O.cs==='a')s=s.replace(/[├└┬┐│─╔╚╤╦═║╕╗]/g,c=>ASC[c]);
+const e=$('#out');
+e.value=s;e.wrap=O.wrap?'soft':'off';e.style.whiteSpace=O.wrap?'pre-wrap':'pre';
+later()}
+const LS={
+g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},
+s:(k,v)=>{try{localStorage.setItem(k,v);return 1}catch(e){return 0}},
+r:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const CR=window.crypto&&crypto.subtle;
+const te=new TextEncoder(),td=new TextDecoder();
+const b64=u=>{let s='';new Uint8Array(u).forEach(b=>s+=String.fromCharCode(b));return btoa(s)};
+const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function derive(pw,salt){
+const k=await CR.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveKey']);
+return CR.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function seal(key,t){
+const iv=crypto.getRandomValues(new Uint8Array(12));
+return b64(iv)+'.'+b64(await CR.encrypt({name:'AES-GCM',iv},key,te.encode(t)))}
+async function unseal(key,s){
+const a=s.split('.');
+return td.decode(await CR.decrypt({name:'AES-GCM',iv:ub(a[0])},key,ub(a[1])))}
+async function chk(pw){
+try{const L=JSON.parse(LS.g('rz.lock')),k=await derive(pw,ub(L.s));return await unseal(k,L.c)==='rozpiska'?k:null}catch(e){return null}}
+async function setPw(pw){
+const salt=crypto.getRandomValues(new Uint8Array(16)),k=await derive(pw,salt);
+LS.s('rz.lock',JSON.stringify({s:b64(salt),c:await seal(k,'rozpiska')}));
+KEY=k;await persist();updBar()}
+const rid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36);
+const mk=(name,roots)=>({id:rid(),name,t:Date.now(),roots});
+const cnt=a=>a.reduce((s,n)=>s+1+cnt(n.c),0);
+const fmt=t=>t?new Date(t).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short'}):'';
+const safe=s=>String(s||'').replace(/[\\/:*?"<>|]+/g,'').trim()||'rozpiska';
+function loadDB(tx){
+let d=null;
+try{d=JSON.parse(tx)}catch(e){}
+DB={cur:null,list:[]};
+if(d&&Array.isArray(d.list))d.list.forEach(p=>DB.list.push({id:String(p.id||rid()),name:String(p.name||'?'),t:+p.t||0,roots:fix(p.roots)}));
+if(d&&!d.v)DB.list=DB.list.filter(p=>!(p.name==='Moja rozpiska'&&cnt(p.roots)===22));
+if(!DB.list.length)DB.list.push(mk(t('np')+' 1',[]));
+P=DB.list.find(p=>p.id===(d&&d.cur))||DB.list[0];
+DB.cur=P.id}
+function showStamp(){$('#st').textContent=lastSave?t('saved')+' '+new Date(lastSave).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):''}
+function stamp(){lastSave=Date.now();showStamp()}
+async function persist(){
+if(locked||!P)return;
+P.t=Date.now();DB.cur=P.id;DB.v=2;
+const j=JSON.stringify(DB);
+let v;
+try{v=KEY?'e:'+await seal(KEY,j):'p:'+j}catch(e){return}
+if(LS.s('rz.db',v))stamp();else toast('Nie można zapisać w tej przeglądarce')}
+function later(){clearTimeout(saveT);saveT=setTimeout(persist,350)}
+const savePrefs=()=>LS.s('rz.prefs2',JSON.stringify(O));
+function toast(m){
+const t=$('#ts');t.textContent=m;t.classList.add('on');
+clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
+function mark(r){document.querySelectorAll('.row.sel').forEach(x=>x.classList.remove('sel'));r.classList.add('sel')}
+function draw(){
+const e=$('#ed'),ni=newIds;
+newIds=[];
+e.innerHTML='';
+if(!P.roots.length)e.innerHTML='<div class="hint">'+esc(t('empty'))+'</div>';
+const rec=(a,d)=>a.forEach(n=>{
+const r=E('div','row'+(n.id===sel?' sel':'')+(ni.includes(n.id)?' nw':''));
+r.style.paddingLeft=(d*18+4)+'px';
+r.appendChild(E('span','ri'+(dev(n)?'':' dim'),ic(dev(n)?PA.server:PA.dot,16)));
+[['n','f_n'],['m','f_m'],['i','f_i'],['x','f_x']].forEach(([k,p])=>{
+const i=E('input','f'+k);
+i.value=n[k];i.placeholder=t(p);i.spellcheck=false;i.autocomplete='off';
+i.oninput=()=>{n[k]=i.value;txt()};
+i.onfocus=()=>{if(skipSel)return;sel=n.id;mark(r)};
+r.appendChild(i)});
+r.onclick=()=>{sel=n.id;mark(r)};
+e.appendChild(r);rec(n.c,d+1)});
+rec(P.roots,0);txt()}
+function add(p,m=mode,q=1){
+const f=sel&&find(sel),cntN=p.d?q:1,made=[];
+for(let j=0;j<cntN;j++)made.push(N(cntN>1?p.n+' '+(j+1):p.n,p.m||'','','',(p.c||[]).map(x=>N(x)),p.d?1:0));
+if(!f)made.forEach(n=>P.roots.push(n));
+else if(m==='c')made.forEach(n=>f.n.c.push(n));
+else f.a.splice(f.k+1,0,...made);
+sel=m==='c'&&f?f.n.id:made[made.length-1].id;
+newIds=made.map(n=>n.id);
+draw();
+const r=document.querySelector('.row.nw');
+if(r){
+r.scrollIntoView({block:'nearest'});
+if(made.length===1&&(p.n===''||/:\s$/.test(p.n))){
+const i=r.querySelector('.fn');
+skipSel=true;i.focus();i.setSelectionRange(i.value.length,i.value.length);skipSel=false}}}
+const ops={
+up(){const f=find(sel);if(f&&f.k>0){[f.a[f.k-1],f.a[f.k]]=[f.a[f.k],f.a[f.k-1]];draw()}},
+down(){const f=find(sel);if(f&&f.k<f.a.length-1){[f.a[f.k+1],f.a[f.k]]=[f.a[f.k],f.a[f.k+1]];draw()}},
+ind(){const f=find(sel);if(f&&f.k>0){const p=f.a[f.k-1];f.a.splice(f.k,1);p.c.push(f.n);draw()}},
+out(){const f=find(sel);if(f&&f.p){const g=find(f.p.id);f.a.splice(f.k,1);g.a.splice(g.k+1,0,f.n);draw()}},
+dup(){const f=find(sel);if(f){const c=fix([f.n])[0];f.a.splice(f.k+1,0,c);sel=c.id;draw()}},
+del(){const f=find(sel);if(f){f.a.splice(f.k,1);sel=null;draw()}}};
+const dl=(name,tx,type)=>{
+const a=E('a');
+a.href=URL.createObjectURL(new Blob([tx],{type}));
+a.download=name;document.body.appendChild(a);a.click();a.remove();
+setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+function copy(){
+const e=$('#out'),ok=()=>toast(t('t_copied'));
+const fb=()=>{e.select();try{document.execCommand('copy');ok()}catch(x){}e.setSelectionRange(0,0)};
+if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(e.value).then(ok,fb);else fb()}
+const saveTxt=()=>dl(safe(P.name)+'.txt',$('#out').value,'text/plain;charset=utf-8');
+const expJson=()=>dl(safe(P.name)+'.json',JSON.stringify({v:2,name:P.name,roots:P.roots,opts:O},(k,v)=>k==='id'?undefined:v),'application/json');
+function theme(){
+const d=O.theme==='dark'||(O.theme==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches),h=document.documentElement;
+h.classList.toggle('dk',d);
+if(O.col&&O.col!=='0')h.setAttribute('data-c',O.col);else h.removeAttribute('data-c');
+const m=document.querySelector('meta[name=theme-color]'),v=getComputedStyle(h).getPropertyValue('--pn').trim();
+if(m)m.content=v||(d?'#1b1b1b':'#ececec')}
+matchMedia('(prefers-color-scheme:dark)').onchange=theme;
+const closeDlg=()=>{$('#ov').classList.remove('on');$('#ov').innerHTML='';cfgBuild()};
+function dlg(title,body,btns){
+const o=$('#ov'),d=E('div','dlg');
+o.innerHTML='';
+d.innerHTML='<h2>'+esc(title)+'</h2><div class="dbody"></div><div class="dfoot"></div>';
+const bd=d.querySelector('.dbody'),ft=d.querySelector('.dfoot');
+if(typeof body==='string')bd.innerHTML=body;else bd.appendChild(body);
+btns.forEach(b=>{
+const x=E('button','btn'+(b.p?' pri':''),esc(b.t));
+x.type='button';
+x.onclick=async()=>{if(b.f&&await b.f()===false)return;closeDlg()};
+ft.appendChild(x)});
+d.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();const p=ft.querySelector('.pri');if(p)p.click()}};
+o.appendChild(d);o.classList.add('on');
+setTimeout(()=>{const i=d.querySelector('input');if(i)i.focus()},30)}
+$('#ov').onclick=e=>{if(e.target.id==='ov')closeDlg()};
+const er=m=>{const e=$('#de');if(e)e.textContent=m;return false};
+const ask=(title,m,ok,fn)=>dlg(title,'<p class="note">'+esc(m)+'</p>',[{t:t('cancel')},{t:ok,p:1,f:fn}]);
+const pwField=(id,l,nw)=>'<label>'+esc(l)+'<input id="'+id+'" type="password" autocomplete="'+(nw?'new-password':'current-password')+'"></label>';
+function pwOn(){
+if(!CR){toast(t('https'));cfgBuild();return}
+dlg(t('d_setpw'),'<div class="form"><p class="note">'+esc(t('d_setpw_i'))+'</p>'+pwField('p1',t('pw'),1)+pwField('p2',t('pw2'),1)+'<p id="de" class="err"></p></div>',
+[{t:t('cancel')},{t:t('enable'),p:1,f:async()=>{
+const a=$('#p1').value,b=$('#p2').value;
+if(a.length<4)return er(t('e_short'));
+if(a!==b)return er(t('e_same'));
+await setPw(a);toast(t('t_lock_on'))}}])}
+function pwOff(){
+dlg(t('d_offpw'),'<div class="form"><p class="note">'+esc(t('d_offpw_i'))+'</p>'+pwField('p0',t('pw_cur'))+'<p id="de" class="err"></p></div>',
+[{t:t('cancel')},{t:t('disable'),p:1,f:async()=>{
+if(!await chk($('#p0').value))return er(t('e_bad'));
+LS.r('rz.lock');KEY=null;await persist();updBar();toast(t('t_lock_off'))}}])}
+function pwChange(){
+dlg(t('d_chgpw'),'<div class="form">'+pwField('p0',t('pw_cur'))+pwField('p1',t('pw_new'),1)+pwField('p2',t('pw2'),1)+'<p id="de" class="err"></p></div>',
+[{t:t('cancel')},{t:t('change'),p:1,f:async()=>{
+if(!await chk($('#p0').value))return er(t('e_bad'));
+const a=$('#p1').value;
+if(a.length<4)return er(t('e_short'));
+if(a!==$('#p2').value)return er(t('e_same'));
+await setPw(a);toast(t('t_pw_chg'))}}])}
+function showLock(){
+locked=true;
+$('#ed').innerHTML='';$('#out').value='';
+$('#lk').classList.add('on');
+$('#lp').value='';$('#le').textContent='';
+setTimeout(()=>$('#lp').focus(),60)}
+async function lockNow(){
+await persist();
+KEY=null;P=null;sel=null;
+$('#ov').classList.remove('on');$('#ov').innerHTML='';
+setFly(false);showLock()}
+$('#lc').onsubmit=async e=>{
+e.preventDefault();
+const pw=$('#lp').value,le=$('#le');
+if(!pw)return;
+if(!CR){le.textContent=t('https');return}
+try{
+const k=await chk(pw);
+if(!k)throw 0;
+KEY=k;
+const raw=LS.g('rz.db')||'';
+loadDB(raw.slice(0,2)==='e:'?await unseal(KEY,raw.slice(2)):raw.slice(2));
+fails=0;locked=false;
+$('#lk').classList.remove('on');start()
+}catch(x){
+fails++;
+await new Promise(r=>setTimeout(r,Math.min(fails,5)*500));
+le.textContent=t('e_bad');
+const c=$('#lc');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');
+$('#lp').select()}};
+const fg=E('button','btn');
+fg.type='button';
+fg.onclick=()=>ask(t('d_wipe'),t('d_wipe_i'),t('wipe'),()=>{
+LS.r('rz.db');LS.r('rz.lock');KEY=null;loadDB('');locked=false;fails=0;
+$('#lk').classList.remove('on');start()});
+$('#lc').appendChild(fg);
+function projDlg(){
+const w=E('div');
+const paint=()=>{
+w.innerHTML='';
+const l=E('div','pl');
+DB.list.slice().sort((a,b)=>b.t-a.t).forEach(p=>{
+const r=E('div','pi'+(p.id===P.id?' cur':''));
+r.innerHTML='<span><b>'+esc(p.name||'?')+'</b><small>'+cnt(p.roots)+' '+esc(t('items'))+' · '+esc(fmt(p.t))+'</small></span>';
+const d=E('button','ib',ic(PA.del,18));
+d.type='button';d.title=t('proj_del');
+d.onclick=ev=>{ev.stopPropagation();if(confirm(t('c_delproj',p.name||'?'))){delProj(p.id);paint()}};
+r.appendChild(d);
+r.onclick=()=>{openProj(p.id);closeDlg()};
+l.appendChild(r)});
+w.appendChild(l)};
+paint();
+dlg(t('d_proj'),w,[{t:t('proj_new'),f:()=>{newProj()}},{t:t('close'),p:1}])}
+function openProj(id){
+const p=DB.list.find(x=>x.id===id);
+if(!p)return;
+P=p;DB.cur=p.id;sel=null;start();later()}
+function newProj(){
+let n=1;
+while(DB.list.some(p=>p.name===t('np')+' '+n))n++;
+const p=mk(t('np')+' '+n,[]);
+DB.list.push(p);P=p;DB.cur=p.id;sel=null;start();later();
+$('#pn').select()}
+function delProj(id){
+DB.list=DB.list.filter(p=>p.id!==id);
+if(!DB.list.length)DB.list.push(mk(t('np')+' 1',[]));
+if(!DB.list.some(p=>p.id===P.id)){P=DB.list[0];DB.cur=P.id;sel=null;start()}
+later()}
+function setFly(f){
+const o=$('#fly'),op=f==null?!o.classList.contains('open'):f;
+o.classList.toggle('open',op);
+const b=document.querySelector('#bar [data-id=cfg]');
+if(b)b.classList.toggle('on',op)}
+const COL=['#2f7fd4,#8c8c8c','#1f6fd1','#2e9d4f','#d13438','#e8b400'];
+function cfgBuild(){
+const seg=(k,v)=>'<div class="seg">'+v.map(([a,b])=>'<button data-k="'+k+'" data-v="'+a+'" class="'+(String(O[k])===String(a)?'on':'')+'">'+esc(b)+'</button>').join('')+'</div>';
+const sw=(k,l,on)=>'<label class="sw"><span>'+esc(l)+'</span><input type="checkbox" data-k="'+k+'" '+(on?'checked':'')+'><i></i></label>';
+const lk=!!LS.g('rz.lock');
+const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)&&!navigator.standalone;
+$('#fi').innerHTML='<h3>'+esc(t('cfg_t'))+'</h3>'
++'<div class="grp card"><b>'+esc(t('add_t'))+'</b><small>'+esc(t('add_h'))+'</small>'
++'<div class="seg"><button data-m="c" class="'+(mode==='c'?'on':'')+'">'+esc(t('m_c'))+'</button><button data-m="s" class="'+(mode==='s'?'on':'')+'">'+esc(t('m_s'))+'</button></div>'
++'<div class="qr"><span>'+esc(t('qty'))+'</span><input type="number" min="1" max="24" value="'+qty+'" data-q="1"></div>'
++'<div class="pg">'+PRE.map((p,i)=>'<button data-p="'+i+'" title="'+esc(t('p'+i))+'">'+ic(PA[p.i],18)+'<span>'+esc(t('p'+i))+'</span></button>').join('')+'</div></div>'
++'<div class="grp card"><b>'+esc(t('txt_t'))+'</b><span>Unicode / ASCII</span>'+seg('cs',[['u','Unicode'],['a','ASCII']])
++'<span>'+esc(t('fs_t'))+'</span>'+seg('fs',[['c',t('fs_c')],['z',t('fs_z')]])
++'<span>'+esc(t('det_t'))+'</span>'+seg('det',[['s',t('det_s')],['i',t('det_i')]])
++'<span>'+esc(t('join_t'))+'</span>'+seg('join',[['space',t('j_space')],['line',t('j_line')]])
++'<span>'+esc(t('len'))+': <b id="lv">'+O.len+'</b></span><input type="range" min="1" max="12" value="'+O.len+'" data-k="len">'
++sw('frame',t('frame'),O.frame)+sw('wrap',t('wrap'),O.wrap)+'</div>'
++'<div class="grp card"><b>'+esc(t('look'))+'</b>'+seg('theme',[['auto',t('th_auto')],['light',t('th_light')],['dark',t('th_dark')]])
++'<span>'+esc(t('col_t'))+'</span><div class="swc">'+COL.map((c,i)=>'<button data-c="'+i+'" title="'+esc(t('c'+i))+'" aria-label="'+esc(t('c'+i))+'" class="'+(String(O.col)===String(i)?'on':'')+'" style="background:'+(i?c:'linear-gradient(135deg,#2f7fd4 50%,#8c8c8c 50%)')+'"></button>').join('')+'</div>'
++'<span>'+esc(t('lang_t'))+'</span><select data-k="lang">'+LANGS.map(l=>'<option value="'+l[0]+'"'+(O.lang===l[0]?' selected':'')+'>'+l[1]+'</option>').join('')+'</select></div>'
++'<div class="grp card"><b>'+esc(t('sec_t'))+'</b>'+sw('pw',t('pw_sw'),lk)+(lk?'<button class="btn" data-a="chg">'+esc(t('pw_chg'))+'</button>':'')
++'<small>'+esc(CR?t('pw_info'):t('https'))+'</small></div>'
++(ip?'<div class="grp card"><b>'+esc(t('prog_t'))+'</b><button class="btn pri" data-a="inst">'+esc(t('install'))+'</button></div>':'')
++(ios&&!ip?'<div class="grp card"><b>'+esc(t('prog_t'))+'</b><small>'+esc(t('ios'))+'</small></div>':'')
++'<div class="ab">JMucha · v2.1</div>'}
+function setOpt(k,v,rb){
+O[k]=['len','frame','wrap'].includes(k)?+v:v;
+if(k==='theme'||k==='col')theme();
+if(k==='len'){const l=$('#lv');if(l)l.textContent=v}
+if(k==='lang'){applyLang();savePrefs();return}
+savePrefs();txt();if(rb)cfgBuild()}
+$('#fi').onclick=e=>{
+const b=e.target.closest('button');
+if(!b)return;
+const d=b.dataset;
+if(d.k){setOpt(d.k,d.v,1);return}
+if(d.c!=null){setOpt('col',d.c,1);return}
+if(d.m){mode=d.m;cfgBuild();return}
+if(d.p!=null){add(PRE[+d.p],mode,qty);if(innerWidth<=760)setFly(false);return}
+if(d.a==='chg')pwChange();
+if(d.a==='inst'&&ip){ip.prompt();ip=null;cfgBuild()}};
+$('#fi').oninput=e=>{
+const x=e.target;
+if(x.dataset.q){qty=Math.max(1,Math.min(24,Math.round(+x.value)||1));return}
+if(!x.dataset.k)return;
+if(x.dataset.k==='pw'){if(x.checked)pwOn();else pwOff();return}
+setOpt(x.dataset.k,x.type==='checkbox'?+x.checked:x.value,0)};
+function updBar(){
+const b=document.querySelector('#bar [data-id=lock]');
+if(b)b.hidden=!LS.g('rz.lock')}
+const fsw=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()};
+const B=[
+['cfg','b_cfg',()=>setFly(),'cfg'],0,
+['child','b_child',()=>add({n:''},'c')],
+['plus','b_sib',()=>add({n:''},'s')],
+['dup','b_dup',ops.dup],['del','b_del',ops.del],0,
+['up','b_up',ops.up],['down','b_down',ops.down],
+['ind','b_ind',ops.ind],['outd','b_out',ops.out],0,
+['copy','b_copy',copy],['txt','b_txt',saveTxt],0,
+['proj','b_proj',projDlg],['nw','b_new',newProj],
+['save','b_exp',expJson],['open','b_imp',()=>$('#fl').click()],
+1,
+['lock','b_lock',lockNow,'lock'],
+['full','b_full',fsw]];
+B.forEach(b=>{
+if(b===0){$('#bar').appendChild(E('hr'));return}
+if(b===1){$('#bar').appendChild(E('div','sp'));return}
+if(b[0]==='full'&&!document.documentElement.requestFullscreen)return;
+const x=E('button','',ic(PA[b[0]]));
+x.type='button';x.dataset.t=b[1];
+if(b[3])x.dataset.id=b[3];
+x.onclick=e=>{e.stopPropagation();b[2](e)};
+$('#bar').appendChild(x)});
+function applyLang(){
+const h=document.documentElement;
+h.lang=O.lang==='bin'?'en':O.lang;
+h.classList.toggle('bin',O.lang==='bin');
+document.querySelectorAll('#bar button[data-t]').forEach(x=>{x.title=t(x.dataset.t);x.setAttribute('aria-label',x.title)});
+$('#pn').placeholder=t('pname');
+$('#lt').textContent=t('lk_t');$('#lp').placeholder=t('pw');$('#lb').textContent=t('lk_btn');fg.textContent=t('lk_forgot');
+showStamp();cfgBuild();
+if(P)draw()}
+$('#fl').onchange=e=>{
+const f=e.target.files[0];
+if(!f)return;
+const r=new FileReader();
+r.onload=()=>{try{
+const d=JSON.parse(r.result);
+if(!d||!Array.isArray(d.roots))throw 0;
+const p=mk(String(d.name||f.name.replace(/\.json$/i,'')||'Import').slice(0,80),fix(d.roots));
+if(d.opts){
+['cs','fs','join','det'].forEach(k=>{if(typeof d.opts[k]==='string')O[k]=d.opts[k]});
+O.len=Math.min(12,Math.max(1,+d.opts.len||O.len));
+O.frame=d.opts.frame?1:0;O.wrap=d.opts.wrap?1:0;savePrefs()}
+DB.list.push(p);P=p;DB.cur=p.id;sel=null;start();later();toast(t('t_imp'))
+}catch(x){toast(t('t_bad_file'))}};
+r.readAsText(f);e.target.value=''};
+$('#pn').oninput=e=>{P.name=e.target.value;document.title=(P.name||'Rozpiska')+' – Rozpiska';later()};
+document.addEventListener('click',e=>{if(innerWidth<=760&&!e.target.closest('#fly,#bar,#ov'))setFly(false)});
+document.addEventListener('keydown',e=>{
+if(e.key==='Escape'&&$('#ov').classList.contains('on'))closeDlg();
+if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){
+e.preventDefault();
+if(locked||!P)return;
+clearTimeout(saveT);persist().then(()=>toast(t('t_saved')))}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!locked&&P){clearTimeout(saveT);persist()}});
+addEventListener('pagehide',()=>{if(!locked&&P&&!KEY){DB.v=2;LS.s('rz.db','p:'+JSON.stringify(DB))}});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;cfgBuild()});
+function start(){
+$('#pn').value=P.name;
+document.title=(P.name||'Rozpiska')+' – Rozpiska';
+cfgBuild();draw();updBar()}
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+(function(){
+try{O=Object.assign({},OPT0,JSON.parse(LS.g('rz.prefs2')||'null')||{})}catch(e){}
+if(!LANGS.some(l=>l[0]===O.lang))O.lang=autoLang();
+theme();applyLang();updBar();
+if(LS.g('rz.lock')){showLock();return}
+const raw=LS.g('rz.db')||'';
+loadDB(raw.slice(0,2)==='p:'?raw.slice(2):'');
+start()})();
+</script>
+</body>
+</html>
